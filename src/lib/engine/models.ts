@@ -20,6 +20,8 @@ const ANTHROPIC = "https://platform.claude.com/docs/en/about-claude/pricing";
 const GOOGLE = "https://ai.google.dev/gemini-api/docs/pricing";
 const MISTRAL = "https://docs.mistral.ai/inference/pricing";
 const DEEPSEEK = "https://api-docs.deepseek.com/quick_start/pricing";
+const GROQ = "https://console.groq.com/docs/models";
+const GROQ_CHECKED = "2026-12-19";
 
 // null = not offered or not confirmed on the official page.
 // Tiers are a first pass (see MODEL_TIERS.md); sources are added next.
@@ -71,7 +73,17 @@ export const MODELS: ModelPricing[] = [
   { id: "deepseek-v4.1-flash", provider: "deepseek", name: "DeepSeek V4.1 Flash (peak)",
     inputPerM: 0.3, outputPerM: 1.2, cacheReadPerM: 0.006, cacheWritePerM: null,
     batchDiscount: null, tiers: tiers(3, { classification: 2 }), sourceUrl: DEEPSEEK, checkedOn: CHECKED },
+
+      // Open-weight models hosted on Groq. Llama has no public price on Groq's page.
+  // Cache and batch pricing are not listed there, so they stay null.
+  { id: "groq-gpt-oss-120b", provider: "open-weight", name: "GPT-OSS 120B (Groq)",
+    inputPerM: 0.33, outputPerM: 0.71, cacheReadPerM: null, cacheWritePerM: null,
+    batchDiscount: null, tiers: tiers(2), sourceUrl: GROQ, checkedOn: GROQ_CHECKED },
+  { id: "groq-gpt-oss-20b", provider: "open-weight", name: "GPT-OSS 20B (Groq)",
+    inputPerM: 0.17, outputPerM: 0.36, cacheReadPerM: null, cacheWritePerM: null,
+    batchDiscount: null, tiers: tiers(3, { classification: 2 }), sourceUrl: GROQ, checkedOn: GROQ_CHECKED },
 ];
+
 
 export function getModel(id: string): ModelPricing {
   const model = MODELS.find((m) => m.id === id);
