@@ -1,5 +1,5 @@
 import { MODELS, getModel } from "./models";
-import type { ModelPricing, QualityNeed, TaskType, WorkloadLine } from "./types";
+import type { ModelPricing, QualityNeed, QualityTier, TaskType, WorkloadLine } from "./types";
 
 const M = 1_000_000;
 
@@ -177,4 +177,46 @@ export function analyseWorkload(lines: WorkloadLine[]): WorkloadResult {
     annualSaving: (currentMonthly - optimisedMonthly) * 12,
     byLever,
   };
+}
+
+export interface ModelOption {
+  modelId: string;
+  name: string;
+  monthlyCost: number; // list price, no levers applied
+  tier: QualityTier;
+  tradeoff: string;
+}
+
+const TRADEOFF: Record<QualityTier, string> = {
+  1: "Best quality, highest price.",
+  2: "Strong all-rounder, fine for most work.",
+  3: "Cheapest, but may struggle on hard cases.",
+};
+
+// The cheapest models that still meet the user's quality need for this task.
+export function topOptions(line: WorkloadLine, count = 3): ModelOption[] {
+  return MODELS.filter((m) => m.tiers[line.task] <= MAX_TIER[line.quality])
+    .map((m) => ({
+      model: m,
+      cost: line.requestsPerMonth * perRequestCost(m, line, NO_LEVERS),
+    }))
+    .sort((a, b) => a.cost - b.cost)
+    .slice(0, count)
+    .map(({ model, cost }) => ({
+      modelId: model.id,
+      name: model.name,
+      monthlyCost: cost,
+      tier: model.tiers[line.task],
+      tradeoff: TRADEOFF[model.tiers[line.task]],
+    }));
+}
+
+// One honest sentence explaining the biggest saving on a line.
+export function lineReason(r: LineResult): string {
+  const levers = r.steps.filter((s) => s.lever !== "committed");
+  const biggest = levers.reduce((a, b) => (b.saving > a.saving ? b : a));
+  if (biggest.saving < 0.01) {
+    return "Already efficient: the only saving is Meterline's committed discount.";
+  }
+  return `${biggest.note}, the biggest saving on this line.`;
 }
