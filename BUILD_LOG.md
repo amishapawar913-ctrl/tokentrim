@@ -20,3 +20,10 @@
 **Learned:** CI failed on a clean machine because Next.js 16 generates route types at dev time, so the typecheck script now runs next typegen first. The AI mapped "GPT-4-class" to a mid-tier model and guessed the nightly job's model, which is why inferred fields are flagged for review.
 **Stuck on:** The Next.js hydration warning was caused by a browser extension adding attributes, not by my code. Windows blocked the Next.js SWC binary on my laptop, so I moved development to Codespaces.
 **Tomorrow:** Results page (per-line breakdown, top-3 comparison, lever chart), Supabase storage, shareable URL and OG image.
+
+## Day 4 — 2026-12-19
+**Hours worked:**2-3
+**Shipped today:** Added open-weight models hosted on Groq (GPT-OSS 120B and 20B) using prices from Groq's official docs page. Built the results page: headline numbers, lever chart, per-line breakdown with a one-sentence reason, and a top-three model comparison, plus helper functions with 3 more tests (20 total). Deployed to Vercel and fixed the page title.
+**Learned:** Vercel only gives environment variables to new deployments, so the AI helper kept saying "not configured" until I re-entered the key, added the missing model variable and redeployed. The AI intake is not deterministic: the same example sentence gave a different model guess for the nightly job on two runs, which is why guessed fields are flagged for review. Groq publishes no public price for its Llama models, so I used GPT-OSS instead and documented why.
+**Stuck on:** The live AI helper returned 503 until the environment variables were fixed. The savings look very large (about 98% on the example), because my quality tiers are first-pass judgements that are not yet backed by benchmark sources. I need to source or soften them.
+**Tomorrow:** Supabase storage, shareable report link with OG image, email capture, database-backed rate limits, Lighthouse, tier sources.
