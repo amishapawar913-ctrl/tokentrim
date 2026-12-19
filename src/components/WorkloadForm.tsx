@@ -1,5 +1,5 @@
 "use client";
-
+import Results from "./Results";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { analyseWorkload, type WorkloadResult } from "../lib/engine/engine";
@@ -34,9 +34,6 @@ function writeStore(state: FormState) {
   listeners.forEach((l) => l());
 }
 
-const money = new Intl.NumberFormat("en-US", {
-  style: "currency", currency: "USD", maximumFractionDigits: 0,
-});
 const pct = (share: number) => Math.round(share * 100);
 const toShare = (text: string) =>
   Math.min(100, Math.max(0, Number(text) || 0)) / 100;
@@ -229,20 +226,8 @@ export default function WorkloadForm() {
         </div>
       </section>
 
-      {result && (
-        <section aria-live="polite" aria-labelledby="result-heading"
-          className="rounded border border-emerald-500/50 p-5">
-          <h2 id="result-heading" className="text-xl font-semibold">Your estimate</h2>
-          <dl className="mt-3 grid gap-4 sm:grid-cols-3">
-            <div><dt className="text-sm text-neutral-500">Spend today</dt>
-              <dd className="text-2xl font-bold">{money.format(result.currentMonthly)}/mo</dd></div>
-            <div><dt className="text-sm text-neutral-500">Optimised</dt>
-              <dd className="text-2xl font-bold">{money.format(result.optimisedMonthly)}/mo</dd></div>
-            <div><dt className="text-sm text-neutral-500">Annual savings</dt>
-              <dd className="text-2xl font-bold text-emerald-500">{money.format(result.annualSaving)}</dd></div>
-          </dl>
-        </section>
-      )}
+      
+              {result && <Results result={result} lines={state.lines} />}
     </div>
   );
 }
