@@ -82,3 +82,22 @@ export function parseStored(raw: string | null): FormState {
     return defaultState();
   }
 }
+// Validates lines from a request or the database, and keeps only known fields.
+export function validateLines(v: unknown): FormLine[] | null {
+  if (!Array.isArray(v) || v.length === 0 || v.length > MAX_LINES || !v.every(isLine)) {
+    return null;
+  }
+  return v.map((l) => ({
+    id: l.id.slice(0, 40),
+    label: typeof l.label === "string" ? l.label.slice(0, 80) : undefined,
+    modelId: l.modelId,
+    requestsPerMonth: l.requestsPerMonth,
+    avgInputTokens: l.avgInputTokens,
+    avgOutputTokens: l.avgOutputTokens,
+    task: l.task,
+    quality: l.quality,
+    cachedPrefixShare: l.cachedPrefixShare,
+    batchableShare: l.batchableShare,
+    inferred: l.inferred.filter((f): f is string => typeof f === "string").slice(0, 8),
+  }));
+}

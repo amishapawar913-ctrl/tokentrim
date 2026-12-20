@@ -1,5 +1,5 @@
 "use client";
-import Results from "./Results";
+
 import { useMemo, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { analyseWorkload, type WorkloadResult } from "../lib/engine/engine";
@@ -8,6 +8,7 @@ import {
   MAX_LINES, STORAGE_KEY, newLine, parseStored,
   type FormLine, type FormState,
 } from "../lib/form-state";
+import Results from "./Results";
 
 // The form lives in localStorage, so reloading the page keeps it.
 const listeners = new Set<() => void>();
@@ -65,6 +66,8 @@ export default function WorkloadForm() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [result, setResult] = useState<WorkloadResult | null>(null);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const setLines = (lines: FormLine[]) => writeStore({ ...state, lines });
 
@@ -96,6 +99,7 @@ export default function WorkloadForm() {
       if (data.ok && data.lines) {
         writeStore({ ...state, lines: data.lines });
         setResult(null);
+        setShareUrl(null);
         setNotice("Please review the fields marked “AI guess” before calculating.");
       } else {
         setNotice(data.error ?? "The AI helper failed. Please fill in the form below.");
@@ -104,6 +108,28 @@ export default function WorkloadForm() {
       setNotice("We couldn't reach the AI helper. Please fill in the form below.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function saveReport() {
+    setSaving(true);
+    setNotice(null);
+    try {
+      const res = await fetch("/api/report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lines: state.lines }),
+      });
+      const data = (await res.json()) as { ok: boolean; id?: string; error?: string };
+      if (data.ok && data.id) {
+        setShareUrl(`${window.location.origin}/r/${data.id}`);
+      } else {
+        setNotice(data.error ?? "Could not save the report.");
+      }
+    } catch {
+      setNotice("Could not save the report. Please try again.");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -220,14 +246,29 @@ export default function WorkloadForm() {
             </button>
           )}
           <button type="button" className="rounded bg-emerald-600 px-5 py-2 font-medium text-white"
-            onClick={() => setResult(analyseWorkload(state.lines))}>
+            onClick={() => { setResult(analyseWorkload(state.lines)); setShareUrl(null); }}>
             Calculate my savings
           </button>
         </div>
       </section>
 
-      
-              {result && <Results result={result} lines={state.lines} />}
+      {result && <Results result={result} lines={state.lines} />}
+      {result && (
+        <div className="flex flex-col gap-2">
+          <button type="button" onClick={saveReport} disabled={saving}
+            className="self-start rounded border border-emerald-600 px-4 py-2 font-medium disabled:opacity-60">
+            {saving ? "Saving…" : "Save this report and get a share link"}
+          </button>
+          <p className="text-xs text-neutral-500">
+            Anyone with the link can see your models, volumes and line names (no email).
+          </p>
+          {shareUrl && (
+            <p role="status" className="break-all text-sm">
+              Your link: <a className="underline" href={shareUrl}>{shareUrl}</a>
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

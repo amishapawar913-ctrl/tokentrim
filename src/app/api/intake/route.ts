@@ -3,7 +3,7 @@ import { parseIntake } from "../../../lib/engine/intake";
 import { buildSystemPrompt, MAX_INPUT_CHARS } from "../../../lib/intake-prompt";
 
 // Abuse protection. In-memory, so it resets on restart and is per server
-// instance. We move the counters to the database later.
+// instance. We move the counters to the database next.
 const WINDOW_MS = 60_000;
 const MAX_PER_WINDOW = 5;
 const DAILY_CAP = 500;
@@ -57,7 +57,7 @@ export async function POST(req: Request) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
           contents: [{ role: "user", parts: [{ text }] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0, maxOutputTokens: 1500 },
+          generationConfig: { responseMimeType: "application/json", maxOutputTokens: 1500 },
         }),
         signal: AbortSignal.timeout(15_000),
       },
