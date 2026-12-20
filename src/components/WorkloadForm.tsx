@@ -9,6 +9,7 @@ import {
   type FormLine, type FormState,
 } from "../lib/form-state";
 import Results from "./Results";
+import LeadForm from "./LeadForm";
 
 // The form lives in localStorage, so reloading the page keeps it.
 const listeners = new Set<() => void>();
@@ -253,6 +254,7 @@ export default function WorkloadForm() {
       </section>
 
       {result && <Results result={result} lines={state.lines} />}
+            {result && <LeadForm lines={state.lines} lowSavings={result.monthlySaving < 50} />}
       {result && (
         <div className="flex flex-col gap-2">
           <button type="button" onClick={saveReport} disabled={saving}

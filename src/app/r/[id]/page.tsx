@@ -5,6 +5,13 @@ import { analyseWorkload } from "../../../lib/engine/engine";
 import { validateLines } from "../../../lib/form-state";
 import { getSupabase } from "../../../lib/supabase";
 import Link from "next/link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Your LLM cost report | TokenTrim",
+  description: "See how much a team could save on LLM API costs.",
+  twitter: { card: "summary_large_image" },
+};
 
 async function ReportView({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
