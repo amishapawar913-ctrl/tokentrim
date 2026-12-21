@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TokenTrim
 
-## Getting Started
+TokenTrim is a free web app that shows how much a team could save on its LLM API bill. It is for engineers and founders who picked one model at launch and never revisited it. Describe your usage in plain English or fill in a short form, and get a cost breakdown, cheaper model options, pricing levers you are missing, and a shareable report.
 
-First, run the development server:
+**Live app:** https://tokentrim-gray-nine.vercel.app
+**Demo video:** [FILL: your YouTube or Drive link]
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Screenshots
+[FILL: add 3 or more images, for example ![Form](docs/form.png) ![Results](docs/results.png) ![Share page](docs/share.png) ![Preview image](docs/og.png). Save the images in a docs folder in the repo.]
+
+## Quick start
 ```
+git clone https://github.com/amishapawar913-ctrl/tokentrim.git
+cd tokentrim
+npm install
+cp .env.example .env.local   # or create .env.local with the variables below
+npm run dev
+```
+Open http://localhost:3000. Run the tests with `npm test`, lint with `npm run lint`, and type-check with `npm run typecheck`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment variables
+| Name | Purpose |
+|---|---|
+| GEMINI_API_KEY | Google AI Studio key, used only on the server for plain-English intake |
+| GEMINI_MODEL | Model id, for example gemini-3.5-flash-lite |
+| SUPABASE_URL | Project URL (just the address, no path) |
+| SUPABASE_SERVICE_ROLE_KEY | Supabase secret key, server only |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Create the Supabase tables with the SQL in `supabase/schema.sql` [FILL: or copy the SQL from your notes into that file].
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploy
+Push to GitHub, import the repo in Vercel, add the four variables, and deploy.
 
-## Learn More
+## Lighthouse (mobile, deployed URL)
+Performance [FILL] · Accessibility [FILL] · Best Practices [FILL]
 
-To learn more about Next.js, take a look at the following resources:
+## Decisions
+1. **AI only for intake, never for the maths.** The cost engine is plain TypeScript with tests, so the numbers are reproducible and explainable.
+2. **Levers are applied in a fixed order and cache and batch do not stack.** This avoids double-counting and keeps savings conservative.
+3. **Missing prices are `null`, not guesses.** If a provider's page lists no cache or batch price, the engine claims no saving from it.
+4. **GPT-OSS on Groq instead of Llama.** Groq's official page lists no public Llama price, so I used the open-weight GPT-OSS models it does price.
+5. **Reports store only inputs.** Savings are recomputed from the saved inputs, so they stay consistent with current prices, and emails live in a separate table that the public page never reads.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Known limitations
+- Per-IP rate limits are in memory (best-effort); the daily AI cap is the hard limit and lives in the database.
+- [FILL: Email delivery of the report link is not implemented; the link is shown on screen.]
+- Quality tiers are partly judgement, documented in MODEL_TIERS.md.
