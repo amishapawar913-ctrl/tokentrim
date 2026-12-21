@@ -41,7 +41,8 @@ export async function POST(req: Request) {
   const db = getSupabase();
   const id = randomBytes(8).toString("base64url");
   const report = await db.from("reports").insert({ id, lines });
-  if (report.error) {
+    if (report.error) {
+    console.error("lead route: report insert failed:", report.error.message);
     return NextResponse.json({ ok: false, error: "Could not save. Please try again." }, { status: 500 });
   }
   const lead = await db.from("leads").insert({
@@ -50,7 +51,8 @@ export async function POST(req: Request) {
     role: clip(body.role, 80),
     spend_band: band,
   });
-  if (lead.error) {
+    if (lead.error) {
+    console.error("lead route: lead insert failed:", lead.error.message);
     return NextResponse.json({ ok: false, error: "Could not save. Please try again." }, { status: 500 });
   }
   return NextResponse.json({ ok: true, id });
