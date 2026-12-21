@@ -6,6 +6,9 @@ import type { FormLine } from "../lib/form-state";
 const money = new Intl.NumberFormat("en-US", {
   style: "currency", currency: "USD", maximumFractionDigits: 0,
 });
+const money2 = new Intl.NumberFormat("en-US", {
+  style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2,
+});
 
 const LEVER_LABELS: Record<Lever, string> = {
   downgrade: "Cheaper model",
@@ -72,7 +75,7 @@ export default function Results({ result, lines }: { result: WorkloadResult; lin
           <p className="font-medium">Your setup is already efficient.</p>
           <p className="mt-1 text-sm">
             We found under $50 a month to save, and we won&apos;t invent more.
-            Price alerts for your stack are coming with the email step.
+            You can sign up below to hear when prices drop for your stack.
           </p>
         </aside>
       )}
@@ -93,6 +96,8 @@ export default function Results({ result, lines }: { result: WorkloadResult; lin
           if (!line) return null;
           const current = getModel(r.currentModelId);
           const next = getModel(r.recommendedModelId);
+          const perThousand = (cost: number) =>
+            (cost / Math.max(1, line.requestsPerMonth)) * 1000;
           return (
             <article key={r.lineId} className="rounded border border-neutral-500/40 p-4">
               <h4 className="font-medium">{line.label || "Workload line"}</h4>
@@ -102,6 +107,10 @@ export default function Results({ result, lines }: { result: WorkloadResult; lin
                 saving <strong>{money.format(r.totalSaving)}/mo</strong>.
               </p>
               <p className="mt-1 text-sm text-neutral-500">{lineReason(r)}</p>
+              <p className="mt-1 text-sm">
+                About {money2.format(perThousand(r.currentCost))} per 1,000 requests today,{" "}
+                {money2.format(perThousand(r.optimisedCost))} after.
+              </p>
 
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full text-left text-sm">

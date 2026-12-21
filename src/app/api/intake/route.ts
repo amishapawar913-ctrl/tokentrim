@@ -1,18 +1,28 @@
 import { NextResponse } from "next/server";
 import { parseIntake } from "../../../lib/engine/intake";
 import { buildSystemPrompt, MAX_INPUT_CHARS } from "../../../lib/intake-prompt";
+import { getSupabase } from "../../../lib/supabase";
 
-// Abuse protection. In-memory, so it resets on restart and is per server
-// instance. We move the counters to the database next.
+// Abuse protection
+// 1. Per-IP limit: in memory, so it is per server copy (documented limitation).
+// 2. Daily cap on AI calls: stored in Supabase, so every server copy shares it.
 const WINDOW_MS = 60_000;
 const MAX_PER_WINDOW = 5;
-const DAILY_CAP = 500;
+const DAILY_CAP = 300;
 const hits = new Map<string, number[]>();
-let day = "";
-let callsToday = 0;
 
 function fail(message: string, status: number) {
   return NextResponse.json({ ok: false, error: message, fallback: true }, { status });
+}
+
+// Fail closed: if the database cannot be reached, the AI helper stays off.
+async function underDailyCap(): Promise<boolean> {
+  try {
+    const { data, error } = await getSupabase().rpc("bump_ai_usage", { cap: DAILY_CAP });
+    return !error && data === true;
+  } catch {
+    return false;
+  }
 }
 
 export async function POST(req: Request) {
@@ -24,12 +34,6 @@ export async function POST(req: Request) {
     return fail("Too many requests. Please use the manual form or try again in a minute.", 429);
   }
   hits.set(ip, [...recent, now]);
-
-  const today = new Date().toISOString().slice(0, 10);
-  if (today !== day) { day = today; callsToday = 0; }
-  if (callsToday >= DAILY_CAP) {
-    return fail("The AI helper has reached its daily limit. Please use the manual form.", 503);
-  }
 
   let text = "";
   try {
@@ -47,7 +51,10 @@ export async function POST(req: Request) {
   const model = process.env.GEMINI_MODEL;
   if (!key || !model) return fail("The AI helper is not configured. Please use the manual form.", 503);
 
-  callsToday += 1;
+  if (!(await underDailyCap())) {
+    return fail("The AI helper has reached its daily limit. Please use the manual form.", 503);
+  }
+
   try {
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
