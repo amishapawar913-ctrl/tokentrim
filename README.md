@@ -31,7 +31,7 @@ Open http://localhost:3000. Run the tests with `npm test`, lint with `npm run li
 | SUPABASE_URL | Project URL (just the address, no path) |
 | SUPABASE_SERVICE_ROLE_KEY | Supabase secret key, server only |
 
-Create the Supabase tables with the SQL in `supabase/schema.sql` [FILL: or copy the SQL from your notes into that file].
+Create the Supabase tables with the SQL in `supabase/schema.sql`.
 
 ## Deploy
 Push to GitHub, import the repo in Vercel, add the four variables, and deploy.
@@ -48,5 +48,5 @@ Performance 100 · Accessibility 96 · Best Practices 100 · SEO 100
 
 ## Known limitations
 - Per-IP rate limits are in memory (best-effort); the daily AI cap is the hard limit and lives in the database.
-- [FILL: Email delivery of the report link is not implemented; the link is shown on screen.]
+- Email delivery of the report link is not implemented; the link is shown on screen.
 - Quality tiers are partly judgement, documented in MODEL_TIERS.md.

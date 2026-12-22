@@ -34,6 +34,6 @@ Validated in `src/lib/engine/intake.ts` with zod: `modelId` must be one of our p
 - **The AI does no maths.** Volumes and shares are extracted; every cost figure comes from deterministic code.
 
 ## What did not work or was not enough
-- [FILL in your own words, from what you observed: "GPT-4-class" was mapped to different models on different runs (once to GPT-6.2 Sol, once to GPT-6.3 Astra), and the nightly job's unstated model got a different guess each time. I did not fully fix this; the mitigation is that these fields are flagged "AI guess" and must be reviewed.]
+- "GPT-4-class" was mapped to different models on different runs (once to GPT-6.2 Sol, once to GPT-6.3 Astra), and the nightly job's unstated model got a different guess each time. I did not fully fix this; the mitigation is that these fields are flagged "AI guess" and must be reviewed.
 - I first set `temperature: 0` for repeatability, but the Gemini documentation says this model ignores custom temperature values, so I removed the setting and rely on the review step instead.
 - The model sometimes defaults the quality requirement to "good-enough" even when the user says "GPT-4-class". That is flagged as an AI guess; changing it to "frontier" produces much smaller savings.

@@ -49,7 +49,7 @@ A missing cache or batch price is `null` and produces no saving.
 
 ## Known limitations
 - Per-IP limits for `/api/intake`, `/api/report` and `/api/lead` are held in memory per server copy, so they are best-effort. The daily AI cap is the hard guarantee.
-- [FILL: Email delivery of the report link is not implemented. The link is shown on screen after saving. Remove this line if you added Resend.]
+- Email delivery of the report link is not implemented. The link is shown on screen after saving.
 - Quality tiers are partly judgement (see MODEL_TIERS.md).
 
 ## What I would change at 10,000 reports a day

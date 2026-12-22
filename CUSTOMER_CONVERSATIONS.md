@@ -18,4 +18,4 @@ When I asked whether the bill had ever surprised him, he said "yes it did, we bu
 
 **Most surprising:** A $20 credit top-up vanished in about an hour, and the response was limits on users rather than a cheaper model.
 
-**What it changed:** It confirmed that the tool should be free to try with no login, with email asked only after the results. [FILL: add "I also added a cost per 1,000 requests line to each result" only if you pasted the new Results.tsx.]
+**What it changed:** It confirmed that the tool should be free to try with no login, with email asked only after the results. I also added a cost per 1,000 requests line to each result.
