@@ -3,10 +3,15 @@
 TokenTrim is a free web app that shows how much a team could save on its LLM API bill. It is for engineers and founders who picked one model at launch and never revisited it. Describe your usage in plain English or fill in a short form, and get a cost breakdown, cheaper model options, pricing levers you are missing, and a shareable report.
 
 **Live app:** https://tokentrim-gray-nine.vercel.app
-**Demo video:** [FILL: your YouTube or Drive link]
+**Demo video:** https://www.loom.com/share/659b43683e4b48cdb24f31bcc2c4ce79
 
 ## Screenshots
-[FILL: add 3 or more images, for example ![Form](docs/form.png) ![Results](docs/results.png) ![Share page](docs/share.png) ![Preview image](docs/og.png). Save the images in a docs folder in the repo.]
+![Empty form](docs/form.png)
+![AI fills the form; guessed fields are marked](docs/ai_guess.png)
+![Results with the lever chart](docs/result.png)
+![Public share page](docs/share_result.png)
+![Open Graph preview image](docs/open_graph_image.png)
+![Lighthouse report](docs/lighthouse.png)
 
 ## Quick start
 ```
@@ -32,7 +37,7 @@ Create the Supabase tables with the SQL in `supabase/schema.sql` [FILL: or copy 
 Push to GitHub, import the repo in Vercel, add the four variables, and deploy.
 
 ## Lighthouse (mobile, deployed URL)
-Performance [FILL] · Accessibility [FILL] · Best Practices [FILL]
+Performance 100 · Accessibility 96 · Best Practices 100 · SEO 100
 
 ## Decisions
 1. **AI only for intake, never for the maths.** The cost engine is plain TypeScript with tests, so the numbers are reproducible and explainable.

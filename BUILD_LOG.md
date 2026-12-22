@@ -27,3 +27,17 @@
 **Learned:** Vercel only gives environment variables to new deployments, so the AI helper kept saying "not configured" until I re-entered the key, added the missing model variable and redeployed. The AI intake is not deterministic: the same example sentence gave a different model guess for the nightly job on two runs, which is why guessed fields are flagged for review. Groq publishes no public price for its Llama models, so I used GPT-OSS instead and documented why.
 **Stuck on:** The live AI helper returned 503 until the environment variables were fixed. The savings look very large (about 98% on the example), because my quality tiers are first-pass judgements that are not yet backed by benchmark sources. I need to source or soften them.
 **Tomorrow:** Supabase storage, shareable report link with OG image, email capture, database-backed rate limits, Lighthouse, tier sources.
+
+## Day 5 — 2026-12-20
+**Hours worked:** 1-2
+**Shipped today:** Set up Supabase with tables for reports, leads and daily AI usage (row-level security on, no public policies). Built saving a report under a short random id and a public share page at /r/[id] that recomputes savings from the saved inputs and never shows email or company. Added a generated Open Graph image showing the savings figure, Twitter card tags, and an email capture form with optional company, role and spend band. Added a "tell me when prices drop" signup for setups with under $50 of savings. 22 tests passing.
+**Learned:** Keeping emails in a separate table means the public page cannot leak them. Next.js 16 with Cache Components needs request-time data wrapped in Suspense. Storing only the inputs means the savings always reflect current prices.
+**Stuck on:** The live AI helper kept saying "not configured" until I re-entered the Vercel variables and redeployed. Lint rejected a plain link tag (it needed next/link). I overwrote my intake route by pasting the wrong code and had to restore it.
+**Tomorrow:** Fix saving on the live site, move the AI daily cap into the database, write the documents, run Lighthouse, record the demo, submit.
+
+## Day 6 — 2026-12-21
+**Hours worked:** 4-6
+**Shipped today:** Fixed saving reports on the live site: first an invalid Supabase URL (it had extra path text), then "permission denied for table reports" until I granted the service role access in SQL. Moved the daily AI cap into the database (300 calls a day, fails closed if the database is unreachable). Added a cost-per-1,000-requests line to each result. Wrote the architecture, tests, prompts, model tiers, pricing sources, GTM, unit economics, metrics, landing copy and retro files, plus the customer conversation notes. Ran Lighthouse on the deployed site (100 performance, 96 accessibility, 100 best practices, 100 SEO) and took screenshots.
+**Learned:** Adding error logging to the route and reading the Vercel logs solved both database problems quickly. A new Supabase table needs explicit permissions for the service role.
+**Stuck on:** I only managed two customer conversations, both at the same startup, and my quality tiers are not backed by benchmarks, so I documented both limits honestly. A network outage on the evening of 21 December stopped me from submitting the form before the deadline. I recorded the demo video and finished the README on 22 December and submitted as soon as my connection was stable.
+**Tomorrow:** Submitted. Remaining ideas: the Resend email, price-change alerts, usage CSV import, and per-task benchmarks for the model tiers.
